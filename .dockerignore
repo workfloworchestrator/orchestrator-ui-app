@@ -1,0 +1,36 @@
+# Dependencies and build output (rebuilt inside the image)
+node_modules
+.next
+out
+build
+coverage
+tsconfig.tsbuildinfo
+
+# Local env files: secrets must never be baked into the image.
+# Pass configuration at runtime with --env-file or -e instead.
+.env
+.env.*
+!.env.example
+*.pem
+
+# Local component library checkout (see use-local-orchestrator-ui-components.sh)
+orchestrator-ui-components
+
+# VCS, editor and tooling
+.git
+.gitignore
+.idea
+.claude
+.turbo
+.DS_Store
+
+# Logs
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Docker and docs not needed in the image
+Dockerfile
+.dockerignore
+README.md
