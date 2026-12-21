@@ -1,25 +1,20 @@
-# Example Orchestrator UI
+# Orchestrator UI App
 
-A **minimal reference implementation** of a [Next.js](https://nextjs.org)
-front-end for the [Workflow Orchestrator](https://workfloworchestrator.org)
-framework. It wraps the published
-`@orchestrator-ui/orchestrator-ui-components` library
-([Elastic EUI](https://eui.elastic.co/) based) and adds a small set of
-example pages that demonstrate how to customize navigation, branding,
-translations, and authentication.
+The reference implementation for the Workflow Orchestrator frontend.    
+This repo contains a [Next.js](https://nextjs.org) application that is ready to 
+be deployed and contains all pages to cover the basic functionality provided by
+the [Workflow Orchestrator](https://workfloworchestrator.org) framework.
 
-Most teams adopt this repo by **making a copy of it** and tailoring it
-to their own network/service domain, then pointing it at a Workflow
-Orchestrator backend (REST + GraphQL + optional WebSocket).
+Most teams adopt this repo by **making a copy of it** and adding their configuration and 
+possible [customizations](#customization).
 
 ---
 
 ## Table of contents
-
+- [Quick start](#quick-start)
 - [Features](#features)
 - [Architecture](#architecture)
 - [Prerequisites](#prerequisites)
-- [Quick start](#quick-start)
 - [Configuration](#configuration)
     - [Backend connection](#backend-connection)
     - [Authentication (OAuth2 / OIDC)](#authentication-oauth2--oidc)
@@ -41,13 +36,28 @@ Orchestrator backend (REST + GraphQL + optional WebSocket).
 
 ---
 
-## Features
+## Quick start
+To run a development version against your running backend 
 
-- Minimal reference integration with Workflow Orchestrator, with sensible defaults
+```sh
+git clone git@github.com:workfloworchestrator/orchestrator-ui-app.git
+cd orchestrator-ui-app
+
+pnpm install
+cp .env.example .env
+
+# edit .env — Copying from .env.example provides these defaults. Edit to point to your backend
+#   OAUTH2_ACTIVE=false
+#   ORCHESTRATOR_API_HOST=<API_HOST_URL> eg. http://localhost:8080
+#   ORCHESTRATOR_GRAPHQL_HOST=<GRAPHQL_HORT_URL> eg. http://localhost:8080
+
+pnpm dev # The app is served at http://localhost:3000
+```
+
+## Features
 - Subscription, workflow, task and metadata management pages
-- Built-in pages for **search**
-- OAuth2 / OIDC login via NextAuth with refresh-token rotation
-- Internationalization: `en-GB` (default) and `nl-NL`, both extensible
+- Optional OAuth2 / OIDC login via NextAuth with refresh-token rotation
+- Optional internationalization: `en-GB` (default) and `nl-NL` provided by default, both extensible
 - Theme toggle (light / dark) and per-environment banners
 - Standalone Next.js production output, ready to containerize
 
@@ -55,8 +65,8 @@ Orchestrator backend (REST + GraphQL + optional WebSocket).
 
 ```mermaid
 flowchart LR
-    Browser["Browser<br/>(Elastic EUI)"]
-    UI["example-orchestrator-ui<br/>Next.js 15 · pages router"]
+    Browser["Browser"]
+    UI["orchestrator-ui-app"]
     Backend["Workflow Orchestrator<br/>(REST + GraphQL + WebSocket)"]
     OIDC["OIDC Provider<br/>(e.g. Keycloak)"]
 
@@ -65,11 +75,13 @@ flowchart LR
     UI -->|/api/auth/* · NextAuth| OIDC
 ```
 
-The application is intentionally thin: nearly all screens come from
+The application is intentionally thin: all screens come from
 `@orchestrator-ui/orchestrator-ui-components`. This repo wires those
-components into a Next.js app and provides the integration glue
-(`pages/_app.tsx`, `configuration/`, `translations/`,
-`components/AppLogo/`).
+components into the app and provides the integration glue through
+- `pages/_app.tsx`
+- `configuration/`
+- `translations/`,
+- `components/AppLogo/`
 
 ## Prerequisites
 
@@ -77,36 +89,6 @@ components into a Next.js app and provides the integration glue
 - **pnpm** (the lockfile is `pnpm-lock.yaml`). The version is pinned in the
   `packageManager` field of `package.json`; run `corepack enable` to use it
   automatically.
-- A running Workflow Orchestrator backend. The simplest option is the
-  [`example-orchestrator`](https://github.com/workfloworchestrator/example-orchestrator)
-  reference backend (Docker Compose).
-
-## Quick start
-
-```sh
-git clone git@github.com:workfloworchestrator/example-orchestrator-ui.git
-cd example-orchestrator-ui
-
-pnpm install
-cp .env.example .env
-# edit .env — at minimum, for local dev you typically want:
-#   OAUTH2_ACTIVE=false
-#   ORCHESTRATOR_API_HOST=http://localhost:8080
-#   ORCHESTRATOR_GRAPHQL_HOST=http://localhost:8080
-
-pnpm dev       # http://localhost:3000
-```
-
-In a separate terminal, start a backend to talk to:
-
-```sh
-git clone git@github.com:workfloworchestrator/example-orchestrator.git
-cd example-orchestrator
-docker compose up
-```
-
-You can of course point `ORCHESTRATOR_*` at any other orchestrator
-instance.
 
 ## Configuration
 
@@ -133,23 +115,19 @@ A complete starter set lives in `.env.example` — copy it to `.env` (or
 
 Authentication is handled by [NextAuth](https://next-auth.js.org/) with
 a generic OIDC provider configured from the `wellKnown` URL. PKCE +
-state checks are enabled, and access tokens are refreshed automatically.
+state checks are enabled
 
 | Variable                                | Description                                                              |
 | --------------------------------------- | ------------------------------------------------------------------------ |
-| `OAUTH2_ACTIVE`                         | Set to `false` to disable login entirely (handy for local dev).          |
+| `OAUTH2_ACTIVE`                         | Set to `false` to disable login entirely.         |
 | `OAUTH2_CLIENT_ID`                      | OAuth2 client ID.                                                        |
 | `OAUTH2_CLIENT_SECRET`                  | Optional. Omit for public/PKCE-only clients.                             |
 | `OIDC_CONF_FULL_WELL_KNOWN_URL`         | Full URL to the OIDC `.well-known/openid-configuration` document.        |
 | `NEXTAUTH_PROVIDER_ID`                  | Internal NextAuth provider id (e.g. `keycloak`).                         |
 | `NEXTAUTH_PROVIDER_NAME`                | Human-readable name shown on the sign-in screen.                         |
 | `NEXTAUTH_AUTHORIZATION_SCOPE_OVERRIDE` | Optional. Override the requested scopes (default: `openid profile`).     |
-| `NEXTAUTH_SECRET`                       | Standard NextAuth secret for signing session tokens (required in prod).  |
+| `NEXTAUTH_SECRET`                       | Standard NextAuth secret for signing session tokens (required in production).  |
 | `NEXTAUTH_URL`                          | Public base URL of the deployed UI (required by NextAuth in production). |
-
-> **Heads up:** several auth env vars were renamed in commit `edec88c`.
-> See [`breaking-changes.md`](./breaking-changes.md) if you're upgrading
-> from an older version.
 
 ### UI feature toggles
 
@@ -176,7 +154,6 @@ state checks are enabled, and access tokens are refreshed automatically.
 ├── pages/                     # Next.js routes (pages router)
 │   ├── _app.tsx               # providers, menu, auth wiring
 │   ├── index.tsx              # WfoStartPage
-│   ├── search.tsx
 │   ├── settings.tsx
 │   ├── subscriptions/         # list + detail
 │   ├── workflows/             # list, detail, "new"
@@ -188,9 +165,7 @@ state checks are enabled, and access tokens are refreshed automatically.
 ├── font/                      # Inter web font
 ├── public/                    # static assets (favicon, etc.)
 ├── .env.example               # template — copy to .env
-├── next.config.js             # i18n + standalone output + transpiled deps
-├── Dockerfile                 # multi-stage Next.js standalone build
-└── docker-compose.yml         # Keycloak dev instance for OAuth testing
+└── next.config.js             # i18n + standalone output + transpiled deps
 ```
 
 Most pages are one-liners that delegate to a component from
@@ -205,56 +180,12 @@ export default function StartPage() {
 }
 ```
 
-This makes it easy to override individual screens by editing one file.
-
 ## Customization
 
 ### Navigation & menu items
-
-The side navigation can be customized in `pages/_app.tsx` via the
-`overrideMenuItems` prop on `<WfoPageTemplate>`. For example, to append an
-extra entry to the default menu items:
-
-```tsx
-const addMenuItems = (defaultMenuItems) => [
-    ...defaultMenuItems,
-    { name: 'My page', id: '20', href: '/my-page' /* … */ },
-    { name: 'Custom page', id: '20', href: '/custom-page' /* … */ },
-];
-```
-
-Add, remove, or reorder entries here to shape your own navigation.
-
 ### Branding (logo)
-
-`components/AppLogo/AppLogo.tsx` exports `getAppLogo()`, which is passed
-to `<WfoPageTemplate getAppLogo={getAppLogo} />`. Replace its contents
-(or the neighbouring `styles.ts`) to swap in your own logo / wordmark.
-Static assets such as `favicon.png` live in `public/`.
-
 ### Translations
-
-`translations/` contains the per-locale JSON catalogs that get **merged**
-into the standard messages shipped with the component library. Add or
-override keys on a per-key basis; missing keys fall back to the library
-defaults.
-
-See [`translations/README.md`](./translations/README.md) for the full
-override rules, including how dynamic form-field translations from the
-backend `translations/${locale}` endpoint are merged into
-`pydanticForms.backendTranslations`.
-
-To add a new locale:
-
-1. Drop a `<locale>.json` next to the existing ones.
-2. Add it to the `locales` array in `next.config.js`.
-3. Add a matching `case` in `translations/translationsProvider.tsx`.
-
 ### Adding pages
-
-Because this is the Next.js **pages router**, you add a new route simply
-by creating a file under `pages/`. To make it appear in the nav, add an
-entry to `addMenuItems` in `pages/_app.tsx`.
 
 ## Scripts
 
@@ -276,8 +207,8 @@ A Husky `postinstall` hook is registered for pre-commit checks.
 The included `Dockerfile` produces a small two-stage image:
 
 ```sh
-docker build -t example-orchestrator-ui .
-docker run --rm -p 3000:3000 --env-file .env example-orchestrator-ui
+docker build -t orchestrator-ui-app .
+docker run --rm -p 3000:3000 --env-file .env orchestrator-ui-app
 ```
 
 Internally it runs `next build` with `output: 'standalone'` (see
@@ -292,25 +223,10 @@ For production deployments, remember to set:
 - the `ORCHESTRATOR_*` variables to your real backend
 - `OAUTH2_*` and `OIDC_CONF_FULL_WELL_KNOWN_URL` for your IdP
 
-## Local Keycloak for OAuth testing
-
-`docker-compose.yml` ships a [Keycloak](https://www.keycloak.org/)
-container to test the OAuth2 flow locally:
-
-```sh
-KEYCLOAK_PORT=8081 \
-KEYCLOAK_ADMIN=admin \
-KEYCLOAK_ADMIN_PASSWORD=admin \
-docker compose up
-```
-
-Then create a realm + client in the Keycloak admin UI and point the
-`OAUTH2_*` and `OIDC_CONF_FULL_WELL_KNOWN_URL` variables at it.
-
 ## Updating the component library
 
 If there is a new version of `@orchestrator-ui/orchestrator-ui-components` updating to the latest version adds the
-new features and fixes automatically in most cases.
+new feature
 
 ```sh
 pnpm update @orchestrator-ui/orchestrator-ui-components
@@ -321,7 +237,7 @@ note.
 
 ## Developing with a local component library
 
-By default the app installs the component library from npm. To work on the
+By default, the app installs the component library from npm. To work on the
 library and the app together, run:
 
 ```sh
@@ -329,21 +245,20 @@ library and the app together, run:
 ```
 
 This clones the [orchestrator-ui-library](https://github.com/workfloworchestrator/orchestrator-ui-library)
-over SSH (so you need an SSH key set up for GitHub) into `./orchestrator-ui-components` when it is not
-there yet, builds it, and points the dependency in `package.json` to
+ into the folder `./orchestrator-ui-components` and points the dependency in `package.json` to
 `file:./orchestrator-ui-components`. It then runs `pnpm run dev` inside
-`./orchestrator-ui-components` to rebuild the library on changes.
+`./orchestrator-ui-components` to rebuild the library on changes. Changes to the library are now picked up by your 
+local app.
 
-pnpm hardlinks the library into `node_modules`, and on Linux inotify does not
-report writes done through the other path of a hardlink. The script therefore
-runs `tsup --watch` with an `--onSuccess` command that replaces the files in the
-installed copy with fresh ones after every rebuild, so `next dev` notices it.
+#### Note on linux:    
+Pnpm hard links the library into ./orchestrator-ui-components. On Linux inotify does not report writes done through 
+the other path of a hardlink. The script therefore runs `tsup --watch` with an `--onSuccess` command that replaces 
+the files in the installed copy with fresh ones after every rebuild, so `next dev` notices the changes and reloads.
 
-Changes to the library are now picked up by your local app. Changes in the
-`orchestrator-ui-library` folder are pointed at the https://github.com/workfloworchestrator/orchestrator-ui-library/
-repository and can be offered as a pull request there.
+Changes in the `orchestrator-ui-library` folder are pointed at the 
+https://github.com/workfloworchestrator/orchestrator-ui-library/ repository and can be offered as a pull request there.
 
-The changes to `package.json`, `pnpm-lock.yaml` and `pnpm-workspace.yaml`
+The changes to `package.json`, `pnpm-lock.yaml` and `pnpm-workspace.yaml` containing local hardlinks
 must not be committed. To go back to the npm release:
 
 ```sh
